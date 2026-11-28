@@ -81,6 +81,10 @@ public class Models {
         String cleanText = text.trim().replace(",", " ");
         // Split on one or more spaces
         String[] parts = cleanText.split("\\s+");
+        // Reject input that has only commas/spaces (no page numbers), e.g. "," or ", ,"
+if (parts.length == 0) {
+    throw new IllegalArgumentException("Please enter a page-reference string.");
+}
         int[] pages = new int[parts.length];
 
         for (int i = 0; i < parts.length; i++) {
