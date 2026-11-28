@@ -1,3 +1,21 @@
+/*
+ * File: MainApp.java
+ * Project: PT 101 Final Project - Topic 3: Page Replacement Simulator
+ * Description: Java Swing GUI and main entry point. Takes the reference string
+ *              and number of frames, runs FIFO, LRU, and Optimal, and shows KPI
+ *              cards, step-by-step trace tables, and a summary comparison tab.
+ * Course/Section: PT 101 [IT 2107]
+ * Group: 2
+ * Authors: Garcia, Christine T. (development); Umali, Valerie A. (inline comments)
+ * Date: [11/28/2026]
+ * References:
+ *   - Silberschatz, A., Galvin, P. B., & Gagne, G. (2018). Operating System
+ *     Concepts (10th ed.). Wiley. Chapter 10: Virtual Memory.
+ *   - Oracle Java SE Documentation (javax.swing and java.awt).
+ * Disclosure: Google Gemini was used to assist with parts of the code. All code
+ *             was reviewed, tested, and verified by Group 2.
+ */
+
 import javax.swing.*;
 import javax.swing.border.CompoundBorder;
 import javax.swing.border.EmptyBorder;
@@ -28,6 +46,7 @@ public class MainApp extends JFrame {
     private static final Color FAULT_BG = new Color(254, 226, 226);
     private static final Color FAULT_TEXT = new Color(153, 27, 27);
 
+    // GUI components that are read or updated after the window is built
     private JComboBox<String> algoBox;
     private JComboBox<String> presetBox;
     private JTextField pagesInput;
@@ -47,7 +66,7 @@ public class MainApp extends JFrame {
 
         setupUI();
     }
-
+    // Builds the header, input card, output tabs, and status banner
     private void setupUI() {
         // 1. Top Navigation Header
         JPanel header = new JPanel(new BorderLayout());
@@ -82,6 +101,7 @@ public class MainApp extends JFrame {
         });
         presetBox.setFont(new Font("Segoe UI", Font.PLAIN, 12));
         presetBox.setPreferredSize(new Dimension(245, 30));
+        // Choosing a sample loads it and runs the simulation right away
         presetBox.addActionListener(e -> applyPreset());
 
         presetPanel.add(presetLabel);
@@ -124,6 +144,7 @@ public class MainApp extends JFrame {
         // Controls Row
         gbc.gridy = 1;
         gbc.gridx = 0;
+        // Algorithm selector: run all three for comparison, or just one
         algoBox = new JComboBox<>(new String[]{"All Algorithms (Compare)", "FIFO", "LRU", "Optimal"});
         algoBox.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         algoBox.setPreferredSize(new Dimension(210, 36));
@@ -155,12 +176,14 @@ public class MainApp extends JFrame {
         gbc.gridx = 3;
         JButton runBtn = createStyledButton("Run Simulation", PRIMARY_BLUE, PRIMARY_HOVER, Color.WHITE);
         runBtn.setPreferredSize(new Dimension(160, 36));
+        // Run button: validates the input and runs the selected algorithm(s)
         runBtn.addActionListener(e -> startSimulation());
         inputCard.add(runBtn, gbc);
 
         gbc.gridx = 4;
         JButton clearBtn = createStyledButton("Clear", new Color(241, 245, 249), new Color(226, 232, 240), DARK_SLATE);
         clearBtn.setPreferredSize(new Dimension(85, 36));
+        // Clear button: empties the inputs and the result tabs
         clearBtn.addActionListener(e -> clearAll());
         inputCard.add(clearBtn, gbc);
 
@@ -190,6 +213,7 @@ public class MainApp extends JFrame {
         startSimulation();
     }
 
+    // Loads the selected quick sample into the input fields, then runs it
     private void applyPreset() {
         int idx = presetBox.getSelectedIndex();
         if (idx == 0) {
@@ -236,6 +260,7 @@ public class MainApp extends JFrame {
         return btn;
     }
 
+    // Empties both inputs, removes all result tabs, resets the status bar
     private void clearAll() {
         pagesInput.setText("");
         framesInput.setText("");
@@ -245,28 +270,34 @@ public class MainApp extends JFrame {
         statusText.setText("Inputs cleared. Enter new values to simulate.");
     }
 
+    // Validates inputs, runs the chosen algorithm(s), and builds the result tabs
     private void startSimulation() {
         try {
+            // Validate and convert the inputs; Models throws IllegalArgumentException if invalid
             int[] pages = Models.getPages(pagesInput.getText());
             int frameCount = Models.getFrameCount(framesInput.getText());
 
+            // Remove the tabs from any previous run
             tabs.removeAll();
             String choice = (String) algoBox.getSelectedItem();
             List<Models.Result> results = new ArrayList<>();
 
             if ("FIFO".equals(choice) || "All Algorithms (Compare)".equals(choice)) {
+                // Run FIFO when selected or when comparing all
                 results.add(FifoLru.runFIFO(pages, frameCount));
             }            if ("LRU".equals(choice) || "All Algorithms (Compare)".equals(choice)) {
+                // Run LRU when selected or when comparing all
                 results.add(FifoLru.runLRU(pages, frameCount));
             }
             if ("Optimal".equals(choice) || "All Algorithms (Compare)".equals(choice)) {
+                // Run Optimal when selected or when comparing all
                 results.add(Optimal.runOptimal(pages, frameCount));
             }
 
             for (Models.Result res : results) {
                 tabs.addTab("  " + res.name + " Trace  ", makeTraceTab(res, frameCount));
             }
-
+            // The comparison tab only appears when more than one algorithm was run
             if (results.size() > 1) {
                 tabs.addTab("  Summary Comparison  ", makeCompareTab(results));
             }
@@ -275,17 +306,19 @@ public class MainApp extends JFrame {
             statusText.setForeground(HIT_TEXT);
             statusText.setText("Simulation Completed!   (" + pages.length + " Page References  |  " + frameCount + " Memory Frames)");
 
+        // Invalid input: show a warning dialog instead of crashing
         } catch (IllegalArgumentException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(), "Invalid Input", JOptionPane.WARNING_MESSAGE);
         }
     }
-
+    // Builds one algorithm's tab: KPI cards, trace table, and color legend
     private JPanel makeTraceTab(Models.Result res, int frameCount) {
         JPanel panel = new JPanel(new BorderLayout(0, 14));
         panel.setBackground(CARD_BG);
         panel.setBorder(new EmptyBorder(16, 18, 16, 18));
 
         // 4 KPI Metric Cards Row
+        // 4 KPI cards: algorithm, final frames, hits, faults
         JPanel cardsRow = new JPanel(new GridLayout(1, 4, 12, 0));
         cardsRow.setOpaque(false);
 
@@ -303,7 +336,7 @@ public class MainApp extends JFrame {
         for (int i = 0; i < total; i++) {
             headers[i + 1] = String.valueOf(res.steps.get(i).page);
         }
-
+        // One row per frame plus one Status row; one column per page reference
         Object[][] data = new Object[frameCount + 1][total + 1];
         for (int f = 0; f < frameCount; f++) {
             data[f][0] = "Frame " + (f + 1);
@@ -311,7 +344,7 @@ public class MainApp extends JFrame {
                 data[f][col + 1] = res.steps.get(col).frameValues[f];
             }
         }
-
+        // Last row: HIT or FAULT for every step
         data[frameCount][0] = "Status";
         for (int col = 0; col < total; col++) {
             data[frameCount][col + 1] = res.steps.get(col).status;
@@ -326,6 +359,7 @@ public class MainApp extends JFrame {
 
         JTable table = new JTable(model);
         table.setRowHeight(36);
+        // Fixed column widths with a horizontal scrollbar for long reference strings
         table.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
         table.setShowGrid(true);
         table.setGridColor(BORDER_LIGHT);
@@ -352,7 +386,7 @@ public class MainApp extends JFrame {
         for (int col = 1; col <= total; col++) {
             table.getColumnModel().getColumn(col).setPreferredWidth(68);
         }
-
+        // Colors each step column green (HIT) or red (FAULT)
         table.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
             @Override
             public Component getTableCellRendererComponent(JTable tbl, Object val, boolean isSelected,
@@ -395,7 +429,7 @@ public class MainApp extends JFrame {
 
         return panel;
     }
-
+    // Builds one KPI card: small label on top, large value below
     private JPanel makeMetricCard(String labelText, String valueText, Color accentColor, Color bgTint) {
         JPanel card = new JPanel(new GridLayout(2, 1, 0, 4));
         card.setBackground(bgTint);
@@ -416,7 +450,7 @@ public class MainApp extends JFrame {
         card.add(bottom);
         return card;
     }
-
+    // Builds the Summary Comparison tab and a badge for the fewest faults
     private JPanel makeCompareTab(List<Models.Result> results) {
         JPanel panel = new JPanel(new BorderLayout(0, 14));
         panel.setBackground(CARD_BG);
@@ -426,6 +460,7 @@ public class MainApp extends JFrame {
         int minFaults = Integer.MAX_VALUE;
         String bestAlgo = "";
         for (Models.Result r : results) {
+            // Strict "<": if two algorithms tie, the first one in the list is kept
             if (r.faults < minFaults) {
                 minFaults = r.faults;
                 bestAlgo = r.name;
@@ -498,8 +533,9 @@ public class MainApp extends JFrame {
 
         return panel;
     }
-
+    // Program entry point
     public static void main(String[] args) {
+        // Build and show the GUI on the Swing event dispatch thread
         SwingUtilities.invokeLater(() -> {
             try {
                 UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
