@@ -8,7 +8,7 @@ A Java Swing desktop application built by *Group 2* that simulates and compares 
 * *De Torres, Zedrick M.* — Presentation slides (5–10 min demo), oral defense prep, and Google Spreadsheet contribution tracking.
 * *Marquez, Hailey M.* — Manual trace verification, 3 test cases, and UI screenshots (TESTING.md and screenshots/).
 * *Tabujara, Glenn B.* — User guide, compilation instructions, references, and disclosures (README.md).
-* *Umali, Valerie A.* — Source code inline comments, header citations, and edge-case testing, and bug fix in Models.java (input validation for comma-only reference strings.
+* *Umali, Valerie A.* — Source code inline comments, header citations, and edge-case testing, and bug fix in Models.java (input validation for comma-only reference strings).
 * *Garcia, Christine T.* — Full-system development, system architecture, input validation (Models.java), FIFO/LRU/Optimal algorithm implementation (FifoLru.java, Optimal.java), Java Swing GUI (MainApp.java), documentation, and test verification (README.md, TESTING.md).
 
 ---
